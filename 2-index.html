@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physique avec M. Labtira</title>
+<meta name="description" content="Cours, exercices et tests de physique en ligne : Tronc commun et Première Bac.">
+<style>
+:root {
+  --page: #f7f4ef;
+  --card: #ffffff;
+  --ink: #29241e;
+  --ink-2: #6e675c;
+  --ink-4: #a39a8d;
+  --hairline: #e6dfd3;
+  --teal: #2f7c6e;
+  --red: #b3402f;
+  --serif: Georgia, 'Times New Roman', Times, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 48px 24px 64px; }
+.site-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.15;
+  margin: 0 0 12px;
+  letter-spacing: -0.01em;
+}
+.site-fact { color: var(--teal); font-weight: 600; font-size: 15px; margin: 0 0 40px; }
+.file-nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--hairline); margin-bottom: 40px; }
+.file-nav a { padding: 10px 0; color: var(--ink-2); text-decoration: none; font-size: 15px; }
+.file-nav a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+.group-label { color: var(--ink-2); font-size: 14px; margin: 0 0 6px; }
+.group-heading { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.25; margin: 0 0 22px; }
+h3.lesson { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 28px 0 8px; }
+p { margin: 0 0 14px; }
+.key-sentence {
+  font-family: var(--serif);
+  font-size: 19px;
+  border-left: 3px solid var(--teal);
+  padding: 4px 0 4px 16px;
+  margin: 20px 0;
+}
+ul.phys-bullets { margin: 0 0 14px; padding-left: 22px; }
+ul.phys-bullets li { margin-bottom: 6px; }
+.facts { border: 1px solid var(--hairline); border-radius: 8px; background: var(--card); margin: 24px 0 0; }
+.facts .fact { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hairline); }
+.facts .fact:last-child { border-bottom: none; }
+.facts .fact .k { color: var(--ink-2); flex: none; }
+.facts .fact .v { text-align: right; font-weight: 600; }
+@media (max-width: 600px) { .facts .fact { flex-direction: column; gap: 2px; } .facts .fact .v { text-align: left; } }
+
+.phys-tiles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.phys-tile {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; min-height: 64px;
+  border: 1px solid var(--hairline); border-radius: 8px;
+  background: var(--card);
+  color: var(--ink); text-decoration: none;
+}
+.phys-tile:hover { border-color: var(--ink-2); }
+.phys-icon { flex: none; color: var(--teal); }
+.phys-tile-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.phys-tile-text strong { font-size: 15px; }
+.phys-tile-text span { color: var(--ink-2); font-size: 14px; }
+.phys-chev { color: var(--ink-2); font-size: 22px; }
+@media (min-width: 768px) { .phys-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+
+.phys-rowlink { display: block; color: inherit; text-decoration: none; }
+.phys-row { display: flex; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+.phys-row .num { color: var(--ink-4); font-family: var(--serif); font-size: 18px; flex: none; width: 22px; }
+.phys-row .name { font-weight: 600; }
+.phys-row .detail { color: var(--ink-2); font-size: 14px; }
+.phys-rowlink:hover .name { color: var(--teal); }
+
+.callout {
+  border: 1px solid var(--hairline); border-radius: 8px; background: var(--card);
+  padding: 16px; margin-bottom: 28px;
+}
+.callout strong { display: block; margin-bottom: 4px; }
+.callout p { color: var(--ink-2); margin: 0; }
+
+.phys-q { margin: 0 0 28px; }
+.phys-question { font-weight: 600; margin: 0 0 10px; }
+.phys-choices { display: flex; flex-direction: column; gap: 8px; }
+.phys-choice {
+  text-align: left; padding: 12px 14px;
+  border: 1px solid var(--hairline); border-radius: 8px;
+  background: var(--card);
+  font: inherit; color: var(--ink); cursor: pointer; min-height: 44px;
+}
+.phys-choice:disabled { cursor: default; }
+.phys-choice:not(:disabled):hover { border-color: var(--ink-2); }
+.phys-correct { border-color: var(--teal); background: #eaf3f1; font-weight: 600; }
+.phys-wrong { border-color: var(--red); color: var(--red); }
+.phys-dim { color: var(--ink-4); }
+.phys-feedback { margin: 10px 0 0; font-weight: 600; }
+.phys-ok { color: var(--teal); }
+.phys-ko { color: var(--red); }
+.phys-score { border-top: 1px solid var(--hairline); padding-top: 20px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 20px;
+  border-radius: 8px; border: 1px solid var(--teal);
+  background: var(--teal); color: #fff;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btn.secondary { background: var(--card); color: var(--teal); }
+.btn:hover { filter: brightness(1.05); }
+
+.phys-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: none; }
+.phys-back:hover { color: var(--ink); }
+.closing { color: var(--ink-2); font-size: 14px; margin-top: 48px; }
+@media (max-width: 600px) {
+  .wrap { padding: 32px 16px 48px; }
+  .site-title { font-size: 30px; }
+  .group-heading { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="site-title">Physique avec M. Labtira</h1>
+  <p class="site-fact">Cours et tests en ligne</p>
+  <nav class="file-nav" aria-label="Pages du site"><a href="#/" id="nav-home">Accueil</a></nav>
+  <main id="app"></main>
+  <p class="closing">Le contenu actuel est un exemple, en attendant les documents de M. Labtira. Les réponses aux tests restent sur l’appareil de chacun.</p>
+</div>
+
+<script>
+"use strict";
+
+const levels = [
+  { slug: "tronc-commun", name: "Tronc commun", blurb: "Le programme de physique du Tronc commun." },
+  { slug: "premiere-bac", name: "Première Bac", blurb: "Le programme de physique de la Première Bac." },
+];
+const sections = [
+  { key: "cours", name: "Le cours", blurb: "Les leçons à relire." },
+  { key: "exercices", name: "Les exercices", blurb: "S’entraîner avant le test." },
+  { key: "tests", name: "Les tests", blurb: "Se tester avec correction immédiate." },
+];
+const courses = [
+  { slug: "masse-et-poids", title: "La masse et le poids", summary: "Définitions, unités et la différence entre les deux.", tag: "Cours d’exemple" },
+];
+const quizzes = [
+  {
+    slug: "masse-et-poids",
+    title: "Test : la masse et le poids",
+    summary: "4 questions, correction immédiate.",
+    tag: "Test d’exemple",
+    questions: [
+      {
+        question: "Quelle est l’unité de la masse ?",
+        choices: ["Le newton (N)", "Le kilogramme (kg)", "Le mètre (m)"],
+        answer: 1,
+        explanation: "La masse s’exprime en kilogrammes. Le newton est l’unité du poids.",
+      },
+      {
+        question: "Avec quel appareil mesure-t-on le poids ?",
+        choices: ["Une balance", "Un dynamomètre", "Un thermomètre"],
+        answer: 1,
+        explanation: "Le poids est une force : on le mesure avec un dynamomètre. La balance mesure la masse.",
+      },
+      {
+        question: "Un astronaute va sur la Lune. Qu’est-ce qui change ?",
+        choices: ["Sa masse", "Son poids", "Les deux"],
+        answer: 1,
+        explanation: "La masse ne change jamais. Le poids dépend de l’astre : sur la Lune, il est environ six fois plus faible.",
+      },
+      {
+        question: "Sur la Terre, g vaut environ 10 N/kg. Quel est le poids d’un sac de 5 kg ?",
+        choices: ["0,5 N", "15 N", "50 N"],
+        answer: 2,
+        explanation: "P = m × g = 5 × 10 = 50 N.",
+      },
+    ],
+  },
+];
+
+const ICONS = {
+  cours: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z"/><path d="M20 5.5C20 4.7 19.3 4 18.5 4H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
+  exercices: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>',
+  tests: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.5"/>',
+  niveau: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/>',
+};
+function icon(kind) {
+  return '<svg class="phys-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[kind] + '</svg>';
+}
+function tile(to, iconKind, title, detail) {
+  return '<a class="phys-tile" href="#' + to + '">' + icon(iconKind) +
+    '<span class="phys-tile-text"><strong>' + title + '</strong><span>' + detail + '</span></span>' +
+    '<span class="phys-chev" aria-hidden="true">›</span></a>';
+}
+
+function homePage() {
+  return '<h2 class="group-heading">Choisissez votre niveau</h2>' +
+    '<div class="phys-tiles">' +
+    levels.map(l => tile("/" + l.slug, "niveau", l.name, "Cours, exercices et tests")).join("") +
+    '</div>';
+}
+
+function levelPage(level) {
+  return '<p class="group-label">' + level.name + '</p>' +
+    '<h2 class="group-heading">Que voulez-vous faire ?</h2>' +
+    '<div class="phys-tiles">' +
+    sections.map(s => tile("/" + level.slug + "/" + s.key, s.key, s.name, s.blurb)).join("") +
+    '</div>' +
+    '<p><a class="phys-back" href="#/">Retour à l’accueil</a></p>';
+}
+
+function sectionPage(level, section) {
+  const isSample = level.slug === "tronc-commun";
+  let list = [];
+  if (section.key === "cours") list = courses.map(c => ({ ...c, to: "/cours/" + c.slug }));
+  if (section.key === "tests") list = quizzes.map(q => ({ ...q, to: "/test/" + q.slug }));
+  let body;
+  if (isSample && list.length > 0) {
+    body = list.map((item, i) =>
+      '<a class="phys-rowlink" href="#' + item.to + '"><div class="phys-row"><span class="num">' + (i + 1) + '</span><span><span class="name">' + item.title + '</span><br><span class="detail">' + item.tag + ' : ' + item.summary + '</span></span></div></a>'
+    ).join("");
+  } else {
+    body = '<div class="callout"><strong>Bientôt disponible</strong><p>Rien n’est encore publié ici. M. Labtira ajoutera bientôt du contenu.</p></div>';
+  }
+  return '<p class="group-label">' + level.name + '</p>' +
+    '<h2 class="group-heading">' + section.name + '</h2>' + body +
+    '<p><a class="phys-back" href="#/' + level.slug + '">Retour à ' + level.name + '</a></p>';
+}
+
+function coursePage() {
+  return '<p class="group-label">Cours d’exemple</p>' +
+    '<h2 class="group-heading">La masse et le poids</h2>' +
+    '<h3 class="lesson">La masse</h3>' +
+    '<p>La masse mesure la quantité de matière d’un objet. Elle s’exprime en kilogrammes (kg) et se mesure avec une balance. Elle ne change jamais : elle est la même sur la Terre, sur la Lune ou dans l’espace.</p>' +
+    '<h3 class="lesson">Le poids</h3>' +
+    '<p>Le poids est la force d’attraction qu’exerce un astre sur un objet. Il s’exprime en newtons (N) et se mesure avec un dynamomètre. Contrairement à la masse, il dépend de l’endroit : sur la Lune, le poids est environ six fois plus faible que sur la Terre.</p>' +
+    '<p class="key-sentence">P = m × g : le poids (en N) est égal à la masse (en kg) multipliée par l’intensité de pesanteur g (en N/kg).</p>' +
+    '<h3 class="lesson">Pour ne plus confondre</h3>' +
+    '<ul class="phys-bullets">' +
+    '<li>La masse ne change pas ; le poids dépend de l’astre.</li>' +
+    '<li>La balance mesure la masse ; le dynamomètre mesure le poids.</li>' +
+    '<li>Sur la Lune, le poids est environ 6 fois plus faible, mais la masse reste identique.</li>' +
+    '</ul>' +
+    '<div class="facts">' +
+    '<div class="fact"><span class="k">La masse</span><span class="v">En kilogrammes (kg), avec une balance</span></div>' +
+    '<div class="fact"><span class="k">Le poids</span><span class="v">En newtons (N), avec un dynamomètre</span></div>' +
+    '<div class="fact"><span class="k">Intensité g sur la Terre</span><span class="v">Environ 10 N/kg</span></div>' +
+    '<div class="fact"><span class="k">Exemple</span><span class="v">Un sac de 5 kg pèse environ 50 N sur la Terre</span></div>' +
+    '</div>' +
+    '<p style="margin-top:24px"><a class="btn secondary" href="#/test/masse-et-poids">Faire le test sur ce chapitre</a></p>' +
+    '<p><a class="phys-back" href="#/tronc-commun/cours">Retour aux cours</a></p>';
+}
+
+function quizPage(quiz) {
+  const picked = quiz.questions.map(() => null);
+  const app = document.getElementById("app");
+  function render() {
+    const answered = picked.filter(c => c !== null).length;
+    const score = quiz.questions.reduce((t, q, i) => t + (picked[i] === q.answer ? 1 : 0), 0);
+    const done = answered === quiz.questions.length;
+    let html = '<p class="group-label">' + quiz.tag + '</p>' +
+      '<h2 class="group-heading">' + quiz.title + '</h2>' +
+      '<p>' + quiz.summary + ' Touchez une réponse : la correction s’affiche aussitôt.</p>';
+    quiz.questions.forEach((q, qi) => {
+      const choice = picked[qi];
+      html += '<div class="phys-q"><p class="phys-question">' + (qi + 1) + '. ' + q.question + '</p><div class="phys-choices">';
+      q.choices.forEach((label, ci) => {
+        let cls = "phys-choice";
+        if (choice !== null) {
+          if (ci === q.answer) cls += " phys-correct";
+          else if (ci === choice) cls += " phys-wrong";
+          else cls += " phys-dim";
+        }
+        html += '<button type="button" class="' + cls + '" data-q="' + qi + '" data-c="' + ci + '"' + (choice !== null ? " disabled" : "") + '>' + label + '</button>';
+      });
+      html += '</div>';
+      if (choice !== null) {
+        html += '<p class="phys-feedback ' + (choice === q.answer ? "phys-ok" : "phys-ko") + '">' +
+          (choice === q.answer ? "Exact. " : "Pas tout à fait. ") + q.explanation + '</p>';
+      }
+      html += '</div>';
+    });
+    if (done) {
+      html += '<div class="phys-score"><p class="key-sentence" style="margin:0">Score : ' + score + ' / ' + quiz.questions.length + '</p>' +
+        '<button type="button" class="btn" id="quiz-restart">Recommencer</button></div>';
+    }
+    html += '<p><a class="phys-back" href="#/tronc-commun/tests">Retour aux tests</a></p>';
+    app.innerHTML = html;
+    app.querySelectorAll(".phys-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        picked[Number(btn.dataset.q)] = Number(btn.dataset.c);
+        render();
+      });
+    });
+    const restart = document.getElementById("quiz-restart");
+    if (restart) restart.addEventListener("click", () => { quiz.questions.forEach((_, i) => picked[i] = null); render(); });
+  }
+  render();
+  return null;
+}
+
+function route() {
+  const hash = location.hash.replace(/^#/, "") || "/";
+  const parts = hash.split("/").filter(Boolean);
+  const app = document.getElementById("app");
+  document.getElementById("nav-home").setAttribute("aria-current", parts.length === 0 ? "page" : "false");
+
+  if (parts.length === 0) { app.innerHTML = homePage(); window.scrollTo(0, 0); return; }
+
+  if (parts[0] === "cours" && parts[1] === "masse-et-poids") { app.innerHTML = coursePage(); window.scrollTo(0, 0); return; }
+  if (parts[0] === "test" && parts[1]) {
+    const quiz = quizzes.find(q => q.slug === parts[1]);
+    if (quiz) { quizPage(quiz); window.scrollTo(0, 0); return; }
+  }
+  const level = levels.find(l => l.slug === parts[0]);
+  if (level && parts.length === 1) { app.innerHTML = levelPage(level); window.scrollTo(0, 0); return; }
+  if (level && parts.length === 2) {
+    const section = sections.find(s => s.key === parts[1]);
+    if (section) { app.innerHTML = sectionPage(level, section); window.scrollTo(0, 0); return; }
+  }
+  app.innerHTML = homePage();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
