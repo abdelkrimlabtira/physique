@@ -27,18 +27,18 @@
 
   var LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-  /* Enregistrement des résultats dans le formulaire Google de M. Labtira.
-     Écriture seule : cette page ne peut pas lire les réponses des autres élèves.
-     Laisser action vide pour désactiver l'envoi. */
+  /* Enregistrement des résultats dans la feuille Google de M. Labtira,
+     via l'application web Apps Script. Écriture seule : cette page ne peut
+     pas lire les réponses des élèves. Laisser action vide pour désactiver. */
   var ENREGISTREMENT = {
-    action: '',
+    action: 'https://script.google.com/macros/s/AKfycbxczalei6bLD8wb7X4S_ODhcqgG88Y0nWlAT83N9vYvpwIHHF3oONoLdDuQh3xBN9PJ/exec',
     champs: {
-      nom: '',
-      classe: '',
-      test: '',
-      numero: '',
-      score: '',
-      detail: ''
+      nom: 'nom',
+      classe: 'classe',
+      test: 'test',
+      numero: 'numero',
+      score: 'score',
+      detail: 'detail'
     }
   };
 
