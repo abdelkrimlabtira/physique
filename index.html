@@ -149,12 +149,11 @@ const levels = [
 const sections = [
   { key: "cours", name: "Le cours", blurb: "Les leçons à relire." },
   { key: "exercices", name: "Les exercices", blurb: "S’entraîner avant le test." },
-  { key: "tests", name: "Les tests", blurb: "Se tester avec correction immédiate." },
 ];
-/* Destination des cartes « Les tests » : le QCM, avec la classe dans l'adresse. */
+/* Carte « Les tests » : ouvre le QCM, avec la classe dans l'adresse. */
 const testsLinks = {
-  "tronc-commun": "qcm/?niveau=tronc-commun",
-  "premiere-bac": "qcm/?classe=BAC1SF-9",
+  "tronc-commun": { href: "qcm/?niveau=tronc-commun", name: "Les tests", blurb: "Se tester avec correction immédiate." },
+  "premiere-bac": { href: "qcm/?classe=BAC1SF-9", name: "Les tests", blurb: "Se tester avec correction immédiate." },
 };
 const courses = [
   { slug: "masse-et-poids", title: "La masse et le poids", summary: "Définitions, unités et la différence entre les deux.", tag: "Cours d’exemple" },
@@ -213,20 +212,20 @@ function homePage() {
   return '<h2 class="group-heading">Choisissez votre niveau</h2>' +
     '<div class="phys-tiles">' +
     levels.map(l => tile("/" + l.slug, "niveau", l.name, "Cours, exercices et tests")).join("") +
+    '</div>' +
+    '<h2 class="group-heading" style="margin-top:36px">Le QCM en ligne</h2>' +
+    '<div class="phys-tiles">' +
+    tile("qcm/", "tests", "QCM de physique", "Se tester sur téléphone, avec correction immédiate.", true) +
     '</div>';
 }
 
 function levelPage(level) {
+  const cartes = sections.map(s => tile("/" + level.slug + "/" + s.key, s.key, s.name, s.blurb));
+  const tests = testsLinks[level.slug];
+  if (tests) cartes.push(tile(tests.href, "tests", tests.name, tests.blurb, true));
   return '<p class="group-label">' + level.name + '</p>' +
     '<h2 class="group-heading">Que voulez-vous faire ?</h2>' +
-    '<div class="phys-tiles">' +
-    sections.map(s => {
-      const lien = s.key === "tests" ? testsLinks[level.slug] : null;
-      return lien
-        ? tile(lien, s.key, s.name, s.blurb, true)
-        : tile("/" + level.slug + "/" + s.key, s.key, s.name, s.blurb);
-    }).join("") +
-    '</div>' +
+    '<div class="phys-tiles">' + cartes.join("") + '</div>' +
     '<p><a class="phys-back" href="#/">Retour à l’accueil</a></p>';
 }
 
@@ -234,7 +233,6 @@ function sectionPage(level, section) {
   const isSample = level.slug === "tronc-commun";
   let list = [];
   if (section.key === "cours") list = courses.map(c => ({ ...c, to: "/cours/" + c.slug }));
-  if (section.key === "tests") list = quizzes.map(q => ({ ...q, to: "/test/" + q.slug }));
   let body;
   if (isSample && list.length > 0) {
     body = list.map((item, i) =>
@@ -305,7 +303,7 @@ function quizPage(quiz) {
       html += '<div class="phys-score"><p class="key-sentence" style="margin:0">Score : ' + score + ' / ' + quiz.questions.length + '</p>' +
         '<button type="button" class="btn" id="quiz-restart">Recommencer</button></div>';
     }
-    html += '<p><a class="phys-back" href="#/tronc-commun/tests">Retour aux tests</a></p>';
+    html += '<p><a class="phys-back" href="#/tronc-commun/cours">Retour aux cours</a></p>';
     app.innerHTML = html;
     app.querySelectorAll(".phys-choice").forEach(btn => {
       btn.addEventListener("click", () => {
