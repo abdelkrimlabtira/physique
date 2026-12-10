@@ -62,6 +62,16 @@
     background: #fff;
     color: var(--accent);
   }
+  button.danger {
+    background: #fff;
+    color: var(--ko);
+    border-color: var(--ko);
+  }
+  button.petit {
+    padding: 6px 10px;
+    font-size: .85rem;
+  }
+  td.suppr-cell { white-space: nowrap; }
   .aide { color: var(--doux); font-size: .88rem; margin: 10px 0 0; }
   .message { margin: 12px 0 0; font-size: .95rem; min-height: 1.4em; }
   .message.ko { color: var(--ko); font-weight: 600; }
@@ -181,6 +191,9 @@
         <div>
           <button id="btnExport" class="secondaire">Exporter en CSV</button>
         </div>
+        <div>
+          <button id="btnSupprSel" class="danger">Supprimer la sélection</button>
+        </div>
       </div>
     </div>
 
@@ -200,6 +213,7 @@
             <th>N° étudiant</th>
             <th>Score</th>
             <th>Détail</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="corps"></tbody>
@@ -458,10 +472,13 @@
     });
   }
 
+  var vue = [];
+
   function afficher() {
     var liste = filtrer().slice().reverse();
+    vue = liste;
     var corps = el('corps');
-    corps.innerHTML = liste.map(function (r) {
+    corps.innerHTML = liste.map(function (r, idx) {
       return '<tr>' +
         '<td class="num" data-l="Date">' + esc(dateLisible(r.date)) + '</td>' +
         '<td data-l="Nom">' + esc(r.nom) + '</td>' +
@@ -470,6 +487,7 @@
         '<td class="num" data-l="N° etudiant">' + esc(r.numero) + '</td>' +
         '<td class="num score" data-l="Score">' + esc(r.score) + '</td>' +
         '<td class="detail-cell" data-l="Detail">' + esc(r.detail) + '</td>' +
+        '<td class="suppr-cell"><button class="danger petit" type="button" data-suppr="' + idx + '">Supprimer</button></td>' +
       '</tr>';
     }).join('');
     el('vide').classList.toggle('cache', liste.length > 0);
@@ -493,6 +511,93 @@
     }).catch(function () {
       el('btnRafraichir').disabled = false;
     });
+  });
+
+  // --- Suppression (une ligne, ou la sélection affichée) ------------------
+  function dateFR(r) { return dateLisible(r.date); }
+
+  function supprimerUne(r) {
+    return appel({
+      action: 'supprime',
+      code: code || '',
+      k: CLE_SECOURS,
+      classe: r.classe,
+      test: String(r.test),
+      nom: r.nom,
+      numero: r.numero,
+      date: r.date
+    });
+  }
+
+  function recharger() {
+    return appel({ action: 'liste', code: code || '', k: CLE_SECOURS }).then(function (d) {
+      if (d && d.ok) {
+        rows = d.lignes || [];
+        afficher();
+      }
+    });
+  }
+
+  el('corps').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-suppr]');
+    if (!b) return;
+    var r = vue[parseInt(b.getAttribute('data-suppr'), 10)];
+    if (!r) return;
+    var texte = 'Supprimer définitivement le résultat de ' + r.nom +
+      ' (' + r.classe + ', test ' + r.test + ', n° ' + r.numero + ', ' + dateFR(r) + ') ?\n\n' +
+      'La ligne sera effacée de la feuille de calcul. Cette action ne peut pas être annulée.';
+    if (!window.confirm(texte)) return;
+    b.disabled = true;
+    b.textContent = '...';
+    supprimerUne(r).then(function (d) {
+      if (d && d.ok && d.supprimes > 0) {
+        el('compte').textContent = 'Résultat supprimé.';
+        return recharger();
+      }
+      b.disabled = false;
+      b.textContent = 'Supprimer';
+      window.alert('Suppression impossible. Rechargez la page et réessayez.');
+    }).catch(function () {
+      b.disabled = false;
+      b.textContent = 'Supprimer';
+      window.alert('Suppression impossible : serveur injoignable.');
+    });
+  });
+
+  el('btnSupprSel').addEventListener('click', function () {
+    var liste = filtrer();
+    if (!liste.length) {
+      window.alert('Aucun résultat à supprimer pour ces filtres.');
+      return;
+    }
+    var c = el('fClasse').value || 'toutes les classes';
+    var t = el('fTest').value ? ('test ' + el('fTest').value) : 'tous les tests';
+    var q = el('fTexte').value.trim();
+    var portee = c + ', ' + t + (q ? ' (recherche : "' + q + '")' : '');
+    var texte = 'Supprimer définitivement ' + liste.length +
+      ' résultat' + (liste.length > 1 ? 's' : '') + ' ?\n\n' +
+      'Portée : ' + portee + '.\n' +
+      'Les lignes seront effacées de la feuille de calcul. Cette action ne peut pas être annulée.';
+    if (!window.confirm(texte)) return;
+
+    el('btnSupprSel').disabled = true;
+    var fait = 0;
+    var i = 0;
+    el('compte').textContent = 'Suppression...';
+
+    function suivant() {
+      if (i >= liste.length) {
+        el('btnSupprSel').disabled = false;
+        el('compte').textContent = fait + ' résultat' + (fait > 1 ? 's' : '') + ' supprimé' + (fait > 1 ? 's' : '');
+        return recharger();
+      }
+      var r = liste[i++];
+      supprimerUne(r).then(function (d) {
+        if (d && d.ok) fait += d.supprimes || 0;
+        suivant();
+      }).catch(function () { suivant(); });
+    }
+    suivant();
   });
 
   // --- Export CSV (séparateur ; pour Excel) -------------------------------
