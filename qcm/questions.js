@@ -4,9 +4,13 @@
    Ce fichier est le seul à modifier pour mettre les vrais QCM en place.
 
    Structure :
-     QCM_QUESTIONS[classe][numéro de test] = [ questions... ]
+     QCM_QUESTIONS[banque][numéro de test] = [ questions... ]
 
-   - Les classes disponibles sont listées dans CLASSES (voir app.js).
+   - Il y a deux banques :
+       "TRONC-COMMUN" : sert aux classes TCSF-8 et TCSF-9 (même test pour les deux groupes) ;
+       "BAC1SF-9"     : sert à la classe BAC1SF-9.
+   - Le passage d'une classe à sa banque se fait dans app.js (BANQUE_PAR_CLASSE).
+     La classe de l'élève (TCSF-8 ou TCSF-9) reste enregistrée avec son résultat.
    - Les numéros de test vont de 1 à 3.
    - Chaque question est un objet :
        {
@@ -24,7 +28,7 @@
 
 window.QCM_QUESTIONS = {
 
-  "TCSF-8": {
+  "TRONC-COMMUN": {
 
     1: [
       {
@@ -118,103 +122,6 @@ window.QCM_QUESTIONS = {
         choix: ["10 V", "40 V", "0,025 V", "20,5 V"],
         bonne: 0,
         explication: "U = R × I = 20 × 0,5 = 10 V."
-      }
-    ]
-  },
-
-  "TCSF-9": {
-
-    1: [
-      {
-        enonce: "Un coureur parcourt 400 m en 50 s. Sa vitesse moyenne est :",
-        choix: ["4 m/s", "8 m/s", "50 m/s", "200 m/s"],
-        bonne: 1,
-        explication: "v = 400 / 50 = 8 m/s."
-      },
-      {
-        enonce: "Un mouvement est dit uniforme si :",
-        choix: [
-          "la vitesse reste constante",
-          "la vitesse augmente régulièrement",
-          "la trajectoire est un cercle",
-          "la vitesse diminue"
-        ],
-        bonne: 0
-      },
-      {
-        enonce: "Une voiture roule à 72 km/h. Cette vitesse vaut, en m/s :",
-        choix: ["72 m/s", "36 m/s", "20 m/s", "7,2 m/s"],
-        bonne: 2,
-        explication: "On divise par 3,6 : 72 / 3,6 = 20 m/s."
-      },
-      {
-        enonce: "Un référentiel est :",
-        choix: [
-          "un appareil de mesure",
-          "un objet par rapport auquel on étudie le mouvement",
-          "une unité de longueur",
-          "une force particulière"
-        ],
-        bonne: 1
-      }
-    ],
-
-    2: [
-      {
-        enonce: "Le poids d'un objet de masse 2 kg vaut (on prend g = 10 N/kg) :",
-        choix: ["0,2 N", "2 N", "10 N", "20 N"],
-        bonne: 3,
-        explication: "P = m × g = 2 × 10 = 20 N."
-      },
-      {
-        enonce: "Un objet est en équilibre. La somme des forces qui s'exercent sur lui est :",
-        choix: ["nulle", "égale à son poids", "maximale", "inconnue"],
-        bonne: 0
-      },
-      {
-        enonce: "La réaction d'un support horizontal sur un objet posé dessus est :",
-        choix: ["horizontale", "verticale, vers le haut", "verticale, vers le bas", "inclinée"],
-        bonne: 1
-      },
-      {
-        enonce: "Une force est caractérisée par :",
-        choix: [
-          "son point d'application, sa direction, son sens et sa valeur",
-          "sa masse et son volume",
-          "sa couleur",
-          "sa température"
-        ],
-        bonne: 0
-      }
-    ],
-
-    3: [
-      {
-        enonce: "Dans un circuit en dérivation (en parallèle), la tension aux bornes de chaque branche :",
-        choix: ["est la même", "est nulle", "est divisée par deux", "double"],
-        bonne: 0,
-        explication: "Les branches sont soumises à la même tension."
-      },
-      {
-        enonce: "Un résistor de 10 Ω est soumis à une tension de 5 V. L'intensité qui le traverse est :",
-        choix: ["0,5 A", "2 A", "50 A", "5 A"],
-        bonne: 0,
-        explication: "I = U / R = 5 / 10 = 0,5 A."
-      },
-      {
-        enonce: "Dans un fil métallique, le courant électrique correspond à un déplacement :",
-        choix: ["d'électrons", "de protons", "d'atomes", "de molécules"],
-        bonne: 0
-      },
-      {
-        enonce: "Un multimètre utilisé en voltmètre se branche :",
-        choix: [
-          "en série dans le circuit",
-          "en dérivation aux bornes du dipôle",
-          "en court-circuit",
-          "dans n'importe quel sens"
-        ],
-        bonne: 1
       }
     ]
   },
