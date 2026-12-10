@@ -83,9 +83,38 @@
   .vide { padding: 18px; color: var(--doux); }
   .cache { display: none; }
   .detail-cell { max-width: 320px; color: var(--doux); font-size: .85rem; }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     body { padding: 12px; }
     .carte { padding: 16px; }
+    .tableau { border: 0; background: transparent; overflow: visible; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr {
+      border: 1px solid var(--bord);
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    td {
+      border: 0;
+      padding: 3px 0;
+      display: flex;
+      gap: 8px;
+      font-size: .95rem;
+    }
+    td::before {
+      content: attr(data-l);
+      flex: 0 0 96px;
+      color: var(--doux);
+      font-size: .8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      padding-top: 2px;
+    }
+    td.score { font-weight: 700; font-size: 1.05rem; }
+    td.detail-cell { max-width: none; }
   }
 </style>
 </head>
@@ -315,6 +344,9 @@
       if (d && d.ok && d.codeDefini) {
         montrer('vueCode');
         el('code').focus();
+      } else if (CLE_SECOURS) {
+        montrer('vueCode');
+        charger();
       } else {
         montrer('vueInit');
         el('initCode').focus();
@@ -431,13 +463,13 @@
     var corps = el('corps');
     corps.innerHTML = liste.map(function (r) {
       return '<tr>' +
-        '<td class="num">' + esc(dateLisible(r.date)) + '</td>' +
-        '<td>' + esc(r.nom) + '</td>' +
-        '<td class="num">' + esc(r.classe) + '</td>' +
-        '<td class="num">' + esc(r.test) + '</td>' +
-        '<td class="num">' + esc(r.numero) + '</td>' +
-        '<td class="num">' + esc(r.score) + '</td>' +
-        '<td class="detail-cell">' + esc(r.detail) + '</td>' +
+        '<td class="num" data-l="Date">' + esc(dateLisible(r.date)) + '</td>' +
+        '<td data-l="Nom">' + esc(r.nom) + '</td>' +
+        '<td class="num" data-l="Classe">' + esc(r.classe) + '</td>' +
+        '<td class="num" data-l="Test">' + esc(r.test) + '</td>' +
+        '<td class="num" data-l="N° etudiant">' + esc(r.numero) + '</td>' +
+        '<td class="num score" data-l="Score">' + esc(r.score) + '</td>' +
+        '<td class="detail-cell" data-l="Detail">' + esc(r.detail) + '</td>' +
       '</tr>';
     }).join('');
     el('vide').classList.toggle('cache', liste.length > 0);
