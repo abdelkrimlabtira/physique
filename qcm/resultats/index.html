@@ -191,6 +191,44 @@
   var rows = [];
   var code = '';
 
+  var derniereErreur = '';
+
+  function qs(params) {
+    var q = [];
+    Object.keys(params).forEach(function (k) {
+      q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+    });
+    return q.join('&');
+  }
+
+  // Lecture : on essaie fetch (CORS autorisé par Apps Script), puis JSONP en secours.
+  function uneFois(params) {
+    var url = ACTION + '?' + qs(params);
+    return fetch(url, { cache: 'no-store', redirect: 'follow' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      var t = txt.trim();
+      var i = t.indexOf('{');
+      if (i < 0) throw new Error('reponse illisible');
+      return JSON.parse(t.slice(i, t.lastIndexOf('}') + 1));
+    }).catch(function (e) {
+      derniereErreur = 'fetch: ' + (e && e.message ? e.message : 'echec');
+      return jsonp(params);
+    });
+  }
+
+  function appel(params, essais) {
+    essais = essais || 2;
+    return uneFois(params).catch(function (e) {
+      if (essais > 1) {
+        return new Promise(function (r) { setTimeout(r, 1200); })
+          .then(function () { return appel(params, essais - 1); });
+      }
+      throw e;
+    });
+  }
+
   function jsonp(params) {
     return new Promise(function (resolve, reject) {
       var nom = 'qcmcb' + Math.random().toString(36).slice(2);
@@ -200,8 +238,9 @@
         if (fini) return;
         fini = true;
         nettoyer();
+        derniereErreur = (derniereErreur ? derniereErreur + ' | ' : '') + 'jsonp: delai depasse';
         reject(new Error('delai'));
-      }, 20000);
+      }, 25000);
 
       function nettoyer() {
         clearTimeout(minuteur);
@@ -216,16 +255,12 @@
         resolve(data);
       };
 
-      var q = [];
-      Object.keys(params).forEach(function (k) {
-        q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
-      });
-      q.push('callback=' + encodeURIComponent(nom));
-      script.src = ACTION + '?' + q.join('&');
+      script.src = ACTION + '?' + qs(params) + '&callback=' + encodeURIComponent(nom);
       script.onerror = function () {
         if (fini) return;
         fini = true;
         nettoyer();
+        derniereErreur = (derniereErreur ? derniereErreur + ' | ' : '') + 'jsonp: chargement refuse';
         reject(new Error('reseau'));
       };
       document.body.appendChild(script);
@@ -235,7 +270,16 @@
   function poster(params) {
     var corps = new URLSearchParams();
     Object.keys(params).forEach(function (k) { corps.append(k, params[k]); });
-    return fetch(ACTION, { method: 'POST', mode: 'no-cors', body: corps });
+    return fetch(ACTION, { method: 'POST', body: corps }).then(function (r) {
+      return r.text().then(function (t) {
+        var i = t.indexOf('{');
+        if (i < 0) throw new Error('reponse illisible');
+        return JSON.parse(t.slice(i, t.lastIndexOf('}') + 1));
+      });
+    }).catch(function () {
+      return fetch(ACTION, { method: 'POST', mode: 'no-cors', body: corps })
+        .then(function () { return { ok: true, incertain: true }; });
+    });
   }
 
   function esc(t) {
@@ -262,7 +306,7 @@
 
   // --- Premier lancement -------------------------------------------------
   function verifierEtat() {
-    return jsonp({ action: 'etat' }).then(function (d) {
+    return appel({ action: 'etat' }).then(function (d) {
       if (d && d.ok && d.codeDefini) {
         montrer('vueCode');
         el('code').focus();
@@ -272,7 +316,7 @@
       }
     }).catch(function () {
       montrer('vueCode');
-      el('msgCode').textContent = 'Connexion au serveur impossible. Vérifiez votre réseau puis rechargez la page.';
+      el('msgCode').textContent = 'Connexion au serveur impossible. Vérifiez votre réseau puis rechargez la page. (' + derniereErreur + ')';
       el('msgCode').className = 'message ko';
     });
   }
@@ -298,7 +342,7 @@
     msg.textContent = 'Enregistrement...';
 
     poster({ action: 'definir', code: a }).then(function () {
-      return jsonp({ action: 'etat' });
+      return appel({ action: 'etat' });
     }).then(function (d) {
       el('btnInit').disabled = false;
       if (d && d.codeDefini) {
@@ -309,12 +353,12 @@
         msg.className = 'message ok';
         charger();
       } else {
-        msg.textContent = 'Le code n\'a pas pu être enregistré. Rechargez la page et réessayez.';
+        msg.textContent = 'Le code n\'a pas pu être enregistré. Vérifiez votre connexion puis réessayez.';
         msg.className = 'message ko';
       }
     }).catch(function () {
       el('btnInit').disabled = false;
-      msg.textContent = 'Enregistrement impossible. Vérifiez votre réseau puis réessayez.';
+      msg.textContent = 'Enregistrement impossible. Vérifiez votre réseau puis réessayez. (' + derniereErreur + ')';
       msg.className = 'message ko';
     });
   });
@@ -339,7 +383,7 @@
     el('msgCode').textContent = 'Chargement...';
     el('btnCode').disabled = true;
 
-    jsonp({ action: 'liste', code: code }).then(function (d) {
+    appel({ action: 'liste', code: code }).then(function (d) {
       el('btnCode').disabled = false;
       if (!d || !d.ok) {
         if (d && d.erreur === 'code_invalide') {
@@ -359,7 +403,7 @@
       afficher();
     }).catch(function () {
       el('btnCode').disabled = false;
-      el('msgCode').textContent = 'Serveur injoignable. Vérifiez votre réseau puis réessayez.';
+      el('msgCode').textContent = 'Serveur injoignable. Vérifiez votre réseau puis réessayez. (' + derniereErreur + ')';
       el('msgCode').className = 'message ko';
     });
   }
@@ -403,7 +447,7 @@
 
   el('btnRafraichir').addEventListener('click', function () {
     el('btnRafraichir').disabled = true;
-    jsonp({ action: 'liste', code: code }).then(function (d) {
+    appel({ action: 'liste', code: code }).then(function (d) {
       el('btnRafraichir').disabled = false;
       if (d && d.ok) {
         rows = d.lignes || [];
