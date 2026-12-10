@@ -393,19 +393,10 @@
         '<ul class="detail">' + details + '</ul>' +
         '<div class="actions">' +
           '<button class="btn primary" id="copier" type="button">Copier le résultat</button>' +
-          '<button class="btn ghost" id="recommencer" type="button">Recommencer</button>' +
         '</div>' +
         '<p class="copied" id="copied" role="status" hidden>Résultat copié.</p>' +
       '</div>';
 
-    document.getElementById('recommencer').addEventListener('click', function () {
-      state.test = '';
-      state.questions = [];
-      state.resultats = [];
-      state.premierCoup = 0;
-      renderSetup();
-      window.scrollTo(0, 0);
-    });
 
     document.getElementById('copier').addEventListener('click', function () {
       copier(texteResultat());
