@@ -57,3 +57,30 @@ La classe peut être passée dans l'adresse :
 
 Les cartes « Les tests » des pages de niveau pointent déjà vers ces adresses (variable
 `testsLinks` dans `index.html`).
+
+## Résultats des élèves
+
+Chaque test terminé est envoyé à une feuille Google (compte de M. Labtira) par une
+application web Apps Script. La page du professeur est :
+
+- `/qcm/resultats/` : liste des résultats, filtres par classe et par test, export CSV,
+  suppression d'un résultat ou de toute la sélection.
+
+Elle est protégée par un code choisi par M. Labtira à la première ouverture. Le script
+n'enregistre qu'une empreinte du code, jamais le code lui-même.
+
+Où se trouve quoi :
+
+- Feuille de calcul : compte Google de M. Labtira, fichier « QCM physique - resultats »,
+  onglet « Résultats ».
+- Script : projet Apps Script « QCM physique - resultats »
+  (`https://script.google.com/home/projects/15bQFj7cfJzyNO-qO5QLb10Or8G8-rCox0s8Lks7tIV4LvCzUIOi4TKw8/edit`).
+  L'adresse de l'application web est dans `app.js` (`ENREGISTREMENT.action`) et dans
+  `resultats/index.html` (`ACTION`).
+- Clé de secours : variable `CLE_SECOURS` en haut du script. Elle permet d'ouvrir la page
+  des résultats sans le code, en ajoutant `?k=<clé>` à l'adresse de la page. Pour la
+  changer : modifier la valeur, puis Déployer → Gérer les déploiements → Modifier →
+  Nouvelle version → Déployer.
+- Si le code d'accès est oublié et que la clé de secours est perdue : supprimer la
+  propriété de script `codeHash` (Paramètres du projet → Propriétés du script) remet la
+  page en « première utilisation » et permet d'en choisir un nouveau.
