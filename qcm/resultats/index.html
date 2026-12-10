@@ -355,12 +355,12 @@
   // --- Premier lancement -------------------------------------------------
   function verifierEtat() {
     return appel({ action: 'etat' }).then(function (d) {
-      if (d && d.ok && d.codeDefini) {
-        montrer('vueCode');
-        el('code').focus();
-      } else if (CLE_SECOURS) {
+      if (CLE_SECOURS) {
         montrer('vueCode');
         charger();
+      } else if (d && d.ok && d.codeDefini) {
+        montrer('vueCode');
+        el('code').focus();
       } else {
         montrer('vueInit');
         el('initCode').focus();
