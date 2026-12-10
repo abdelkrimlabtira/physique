@@ -4,6 +4,19 @@
   /* Classes proposées dans la liste déroulante. */
   var CLASSES = ['TCSF-8', 'TCSF-9', 'BAC1SF-9'];
 
+  /* Orthographes acceptées dans l'adresse (?classe=...). */
+  var ALIASES = {
+    'TCSF8': 'TCSF-8',
+    'TCSF08': 'TCSF-8',
+    'TCSF9': 'TCSF-9',
+    'TCSF09': 'TCSF-9',
+    'BAC1SF': 'BAC1SF-9',
+    'BAC1SF9': 'BAC1SF-9',
+    'BAC1SF09': 'BAC1SF-9',
+    '1BACSF9': 'BAC1SF-9',
+    '1BAC1SF9': 'BAC1SF-9'
+  };
+
   var LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   var app = document.getElementById('app');
@@ -11,6 +24,8 @@
   var state = {
     test: '',
     classe: '',
+    classeFixe: '',
+    classesDispo: CLASSES.slice(),
     nom: '',
     numero: '',
     questions: [],
@@ -27,6 +42,45 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function normaliser(v) {
+    return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  /* Lit ?classe=... ou ?niveau=... dans l'adresse.
+     ?classe=TCSF9 (ou TCSF-9, tcsf 9...) fixe la classe.
+     ?niveau=tronc-commun propose seulement les classes du Tronc commun. */
+  function appliquerParams() {
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return;
+    }
+
+    var classes = CLASSES.slice();
+    var niveau = normaliser(params.get('niveau'));
+    if (niveau === 'TRONCCOMMUN' || niveau === 'TC' || niveau === 'TCSF') {
+      classes = ['TCSF-8', 'TCSF-9'];
+    } else if (niveau === 'PREMIEREBAC' || niveau === '1BAC' || niveau === 'BAC1SF') {
+      classes = ['BAC1SF-9'];
+    }
+
+    var classe = ALIASES[normaliser(params.get('classe'))] || '';
+    if (classe) {
+      state.classeFixe = classe;
+      state.classe = classe;
+      state.classesDispo = CLASSES.slice();
+      return;
+    }
+
+    state.classesDispo = classes;
+    if (classes.length === 1) {
+      state.classeFixe = classes[0];
+      state.classe = classes[0];
+      state.classesDispo = CLASSES.slice();
+    }
   }
 
   function banque(classe, test) {
@@ -48,49 +102,77 @@
         '</label>';
     }).join('');
 
-    var options = CLASSES.map(function (c) {
+    var options = state.classesDispo.map(function (c) {
       var sel = state.classe === c ? ' selected' : '';
       return '<option value="' + esc(c) + '"' + sel + '>' + esc(c) + '</option>';
     }).join('');
 
-    app.innerHTML =
-      '<form class="card" id="setup" novalidate>' +
-        '<fieldset class="step">' +
-          '<legend><span class="num">1</span>Numéro du test</legend>' +
-          '<div class="chips">' + chips + '</div>' +
-        '</fieldset>' +
-        '<div class="step">' +
-          '<label class="lbl" for="classe"><span class="num">2</span>Ta classe</label>' +
+    var num = 1;
+    var html = '';
+
+    if (state.classeFixe) {
+      html += '<div class="classe-fixe">' +
+        '<span class="classe-fixe-label">Ta classe</span>' +
+        '<strong>' + esc(state.classeFixe) + '</strong>' +
+        '<button type="button" class="lien" id="changer-classe">Changer</button>' +
+        '</div>';
+    }
+
+    html += '<fieldset class="step">' +
+        '<legend><span class="num">' + (num++) + '</span>Numéro du test</legend>' +
+        '<div class="chips">' + chips + '</div>' +
+      '</fieldset>';
+
+    if (!state.classeFixe) {
+      var libelle = state.classesDispo.length < CLASSES.length
+        ? 'Ta classe (ton groupe)'
+        : 'Ta classe';
+      html += '<div class="step">' +
+          '<label class="lbl" for="classe"><span class="num">' + (num++) + '</span>' + libelle + '</label>' +
           '<select id="classe" name="classe">' +
             '<option value="">Choisir une classe</option>' + options +
           '</select>' +
-        '</div>' +
-        '<div class="step">' +
-          '<label class="lbl" for="nom"><span class="num">3</span>Ton nom complet</label>' +
-          '<input id="nom" name="nom" type="text" autocomplete="name" autocapitalize="words" ' +
-            'spellcheck="false" placeholder="Prénom et nom" value="' + esc(state.nom) + '">' +
-        '</div>' +
-        '<div class="step">' +
-          '<label class="lbl" for="numero"><span class="num">4</span>Ton numéro d\'étudiant</label>' +
-          '<input id="numero" name="numero" type="text" inputmode="numeric" autocomplete="off" ' +
-            'placeholder="Numéro d\'étudiant" value="' + esc(state.numero) + '">' +
-        '</div>' +
-        '<p class="error" id="setup-error" role="alert" hidden></p>' +
-        '<button class="btn primary" type="submit">Commencer le QCM</button>' +
-      '</form>';
+        '</div>';
+    }
+
+    html += '<div class="step">' +
+        '<label class="lbl" for="nom"><span class="num">' + (num++) + '</span>Ton nom complet</label>' +
+        '<input id="nom" name="nom" type="text" autocomplete="name" autocapitalize="words" ' +
+          'spellcheck="false" placeholder="Prénom et nom" value="' + esc(state.nom) + '">' +
+      '</div>' +
+      '<div class="step">' +
+        '<label class="lbl" for="numero"><span class="num">' + (num++) + '</span>Ton numéro d\'étudiant</label>' +
+        '<input id="numero" name="numero" type="text" inputmode="numeric" autocomplete="off" ' +
+          'placeholder="Numéro d\'étudiant" value="' + esc(state.numero) + '">' +
+      '</div>' +
+      '<p class="error" id="setup-error" role="alert" hidden></p>' +
+      '<button class="btn primary" type="submit">Commencer le QCM</button>';
+
+    app.innerHTML = '<form class="card" id="setup" novalidate>' + html + '</form>';
 
     var form = document.getElementById('setup');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       demarrer();
     });
+
+    var changer = document.getElementById('changer-classe');
+    if (changer) {
+      changer.addEventListener('click', function () {
+        state.classeFixe = '';
+        state.classe = '';
+        state.classesDispo = CLASSES.slice();
+        renderSetup();
+      });
+    }
   }
 
   function demarrer() {
     var erreur = document.getElementById('setup-error');
 
     var choixTest = document.querySelector('input[name="test"]:checked');
-    var classe = document.getElementById('classe').value;
+    var champClasse = document.getElementById('classe');
+    var classe = state.classeFixe || (champClasse ? champClasse.value : '');
     var nom = document.getElementById('nom').value.trim().replace(/\s+/g, ' ');
     var numero = document.getElementById('numero').value.trim();
 
@@ -319,5 +401,6 @@
     }
   }
 
+  appliquerParams();
   renderSetup();
 })();
