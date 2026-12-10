@@ -384,3 +384,33 @@ select:focus, input[type="text"]:focus {
   .actions { flex-direction: row; }
   .actions .btn { flex: 1; }
 }
+
+/* classe fixée par l'adresse */
+.classe-fixe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #fbf9f5;
+  font-size: 15px;
+}
+
+.classe-fixe-label { color: var(--ink-2); }
+
+.classe-fixe strong { font-weight: 600; }
+
+.lien {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 6px 2px;
+  min-height: 34px;
+}
