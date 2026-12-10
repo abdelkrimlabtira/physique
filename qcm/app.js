@@ -17,7 +17,30 @@
     '1BAC1SF9': 'BAC1SF-9'
   };
 
+  /* Banque de questions utilisée par chaque classe.
+     TCSF-8 et TCSF-9 font le même test : une seule banque pour le tronc commun. */
+  var BANQUE_PAR_CLASSE = {
+    'TCSF-8': 'TRONC-COMMUN',
+    'TCSF-9': 'TRONC-COMMUN',
+    'BAC1SF-9': 'BAC1SF-9'
+  };
+
   var LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  /* Enregistrement des résultats dans le formulaire Google de M. Labtira.
+     Écriture seule : cette page ne peut pas lire les réponses des autres élèves.
+     Laisser action vide pour désactiver l'envoi. */
+  var ENREGISTREMENT = {
+    action: '',
+    champs: {
+      nom: '',
+      classe: '',
+      test: '',
+      numero: '',
+      score: '',
+      detail: ''
+    }
+  };
 
   var app = document.getElementById('app');
 
@@ -85,9 +108,10 @@
 
   function banque(classe, test) {
     var data = window.QCM_QUESTIONS || {};
-    var parClasse = data[classe];
-    if (!parClasse) return [];
-    var liste = parClasse[test] || parClasse[String(test)];
+    var cle = BANQUE_PAR_CLASSE[classe] || classe;
+    var parBanque = data[cle];
+    if (!parBanque) return [];
+    var liste = parBanque[test] || parBanque[String(test)];
     return Array.isArray(liste) ? liste : [];
   }
 
@@ -112,7 +136,7 @@
 
     if (state.classeFixe) {
       html += '<div class="classe-fixe">' +
-        '<span class="classe-fixe-label">Ta classe</span>' +
+        '<span class="classe-fixe-label">Votre classe</span>' +
         '<strong>' + esc(state.classeFixe) + '</strong>' +
         '<button type="button" class="lien" id="changer-classe">Changer</button>' +
         '</div>';
@@ -125,23 +149,23 @@
 
     if (!state.classeFixe) {
       var libelle = state.classesDispo.length < CLASSES.length
-        ? 'Ta classe (ton groupe)'
-        : 'Ta classe';
+        ? 'Votre classe (votre groupe)'
+        : 'Votre classe';
       html += '<div class="step">' +
           '<label class="lbl" for="classe"><span class="num">' + (num++) + '</span>' + libelle + '</label>' +
           '<select id="classe" name="classe">' +
-            '<option value="">Choisir une classe</option>' + options +
+            '<option value="">Choisissez votre classe</option>' + options +
           '</select>' +
         '</div>';
     }
 
     html += '<div class="step">' +
-        '<label class="lbl" for="nom"><span class="num">' + (num++) + '</span>Ton nom complet</label>' +
+        '<label class="lbl" for="nom"><span class="num">' + (num++) + '</span>Votre nom complet</label>' +
         '<input id="nom" name="nom" type="text" autocomplete="name" autocapitalize="words" ' +
           'spellcheck="false" placeholder="Prénom et nom" value="' + esc(state.nom) + '">' +
       '</div>' +
       '<div class="step">' +
-        '<label class="lbl" for="numero"><span class="num">' + (num++) + '</span>Ton numéro d\'étudiant</label>' +
+        '<label class="lbl" for="numero"><span class="num">' + (num++) + '</span>Votre numéro d\'étudiant</label>' +
         '<input id="numero" name="numero" type="text" inputmode="numeric" autocomplete="off" ' +
           'placeholder="Numéro d\'étudiant" value="' + esc(state.numero) + '">' +
       '</div>' +
@@ -183,13 +207,13 @@
 
     var message = '';
     if (!state.test) {
-      message = 'Choisis un numéro de test.';
+      message = 'Choisissez un numéro de test.';
     } else if (!state.classe) {
-      message = 'Choisis ta classe.';
+      message = 'Choisissez votre classe.';
     } else if (nom.length < 2) {
-      message = 'Écris ton nom complet.';
+      message = 'Écrivez votre nom complet.';
     } else if (!numero) {
-      message = 'Écris ton numéro d\'étudiant.';
+      message = 'Écrivez votre numéro d\'étudiant.';
     }
 
     if (!message) {
@@ -289,7 +313,7 @@
       btn.classList.add('wrong');
       btn.disabled = true;
       feedback.className = 'feedback ko';
-      feedback.textContent = 'Ce n\'est pas la bonne réponse. Essaie encore.';
+      feedback.textContent = 'Ce n\'est pas la bonne réponse. Réessayez.';
     }
   }
 
@@ -297,9 +321,46 @@
 
   function messageScore(score, total) {
     if (score === total) return 'Toutes les réponses justes du premier coup.';
-    if (score >= total * 0.7) return 'Bon travail. Regarde les questions à retravailler.';
+    if (score >= total * 0.7) return 'Bon travail. Regardez les questions à retravailler.';
     if (score >= total * 0.5) return 'Résultat moyen : plusieurs questions sont à revoir.';
-    return 'Le résultat est faible : reprends le cours avant de refaire ce test.';
+    return 'Le résultat est faible : reprenez le cours avant de refaire ce test.';
+  }
+
+  function detailCompact() {
+    return state.resultats.map(function (r, i) {
+      return 'Q' + (i + 1) + ':' + (r.duPremierCoup ? '1er' : r.essais + ' essais');
+    }).join('; ');
+  }
+
+  function envoyerResultat() {
+    var avis = document.getElementById('envoi');
+    if (!avis) return;
+
+    if (!ENREGISTREMENT.action) {
+      avis.hidden = true;
+      return;
+    }
+
+    var corps = new URLSearchParams();
+    corps.append(ENREGISTREMENT.champs.nom, state.nom);
+    corps.append(ENREGISTREMENT.champs.classe, state.classe);
+    corps.append(ENREGISTREMENT.champs.test, String(state.test));
+    corps.append(ENREGISTREMENT.champs.numero, state.numero);
+    corps.append(ENREGISTREMENT.champs.score, state.premierCoup + ' / ' + state.questions.length);
+    corps.append(ENREGISTREMENT.champs.detail, detailCompact());
+
+    avis.textContent = 'Envoi du résultat...';
+    avis.className = 'envoi';
+
+    fetch(ENREGISTREMENT.action, { method: 'POST', mode: 'no-cors', body: corps })
+      .then(function () {
+        avis.textContent = 'Résultat envoyé à M. Labtira.';
+        avis.className = 'envoi ok';
+      })
+      .catch(function () {
+        avis.textContent = 'Le résultat n\'a pas pu être envoyé. Montrez cet écran à votre professeur.';
+        avis.className = 'envoi ko';
+      });
   }
 
   function renderResult() {
@@ -326,6 +387,7 @@
           '<p class="score">' + score + '<small> / ' + total + '</small></p>' +
           '<p class="score-note">' + messageScore(score, total) + '</p>' +
           '<p class="score-note">Une question ne compte que si la première réponse était juste.</p>' +
+          (ENREGISTREMENT.action ? '<p class="envoi" id="envoi">Envoi du résultat...</p>' : '') +
         '</div>' +
         '<h2 class="detail-title">Détail</h2>' +
         '<ul class="detail">' + details + '</ul>' +
@@ -349,6 +411,7 @@
       copier(texteResultat());
     });
 
+    envoyerResultat();
     window.scrollTo(0, 0);
   }
 
@@ -375,7 +438,7 @@
       avis.hidden = false;
     }
     function echec() {
-      avis.textContent = 'Copie impossible : sélectionne le texte du résultat à la main.';
+      avis.textContent = 'Copie impossible : sélectionnez le texte du résultat à la main.';
       avis.hidden = false;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
