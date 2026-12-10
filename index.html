@@ -151,6 +151,11 @@ const sections = [
   { key: "exercices", name: "Les exercices", blurb: "S’entraîner avant le test." },
   { key: "tests", name: "Les tests", blurb: "Se tester avec correction immédiate." },
 ];
+/* Destination des cartes « Les tests » : le QCM, avec la classe dans l'adresse. */
+const testsLinks = {
+  "tronc-commun": "qcm/?niveau=tronc-commun",
+  "premiere-bac": "qcm/?classe=BAC1SF-9",
+};
 const courses = [
   { slug: "masse-et-poids", title: "La masse et le poids", summary: "Définitions, unités et la différence entre les deux.", tag: "Cours d’exemple" },
 ];
@@ -198,8 +203,8 @@ const ICONS = {
 function icon(kind) {
   return '<svg class="phys-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[kind] + '</svg>';
 }
-function tile(to, iconKind, title, detail) {
-  return '<a class="phys-tile" href="#' + to + '">' + icon(iconKind) +
+function tile(to, iconKind, title, detail, absolute) {
+  return '<a class="phys-tile" href="' + (absolute ? to : "#" + to) + '">' + icon(iconKind) +
     '<span class="phys-tile-text"><strong>' + title + '</strong><span>' + detail + '</span></span>' +
     '<span class="phys-chev" aria-hidden="true">›</span></a>';
 }
@@ -215,7 +220,12 @@ function levelPage(level) {
   return '<p class="group-label">' + level.name + '</p>' +
     '<h2 class="group-heading">Que voulez-vous faire ?</h2>' +
     '<div class="phys-tiles">' +
-    sections.map(s => tile("/" + level.slug + "/" + s.key, s.key, s.name, s.blurb)).join("") +
+    sections.map(s => {
+      const lien = s.key === "tests" ? testsLinks[level.slug] : null;
+      return lien
+        ? tile(lien, s.key, s.name, s.blurb, true)
+        : tile("/" + level.slug + "/" + s.key, s.key, s.name, s.blurb);
+    }).join("") +
     '</div>' +
     '<p><a class="phys-back" href="#/">Retour à l’accueil</a></p>';
 }
