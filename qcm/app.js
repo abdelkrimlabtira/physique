@@ -229,6 +229,60 @@
       return;
     }
 
+    if (ENREGISTREMENT.action) {
+      erreur.hidden = true;
+      var bouton = document.querySelector('#setup button[type="submit"]');
+      if (bouton) {
+        bouton.disabled = true;
+        bouton.textContent = 'Vérification...';
+      }
+      verifierDeja(function (deja) {
+        if (bouton) {
+          bouton.disabled = false;
+          bouton.textContent = 'Commencer le QCM';
+        }
+        if (deja) {
+          erreur.textContent = 'Vous avez déjà passé ce test (' + state.classe +
+            ', test ' + state.test + '). Un seul passage est enregistré. ' +
+            'Si ce n\'est pas vous, parlez-en à votre professeur.';
+          erreur.hidden = false;
+          window.scrollTo(0, 0);
+          return;
+        }
+        lancer();
+      });
+      return;
+    }
+
+    lancer();
+  }
+
+  // Vérifie sur la feuille du professeur si ce test a déjà été passé.
+  // En cas de panne réseau on laisse démarrer : l'élève ne doit pas être bloqué.
+  function verifierDeja(cb) {
+    var params = {
+      action: 'verifie',
+      classe: state.classe,
+      test: String(state.test),
+      nom: state.nom,
+      numero: state.numero
+    };
+    var q = [];
+    Object.keys(params).forEach(function (k) {
+      q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+    });
+
+    fetch(ENREGISTREMENT.action + '?' + q.join('&'), { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var i = t.indexOf('{');
+        var d = JSON.parse(t.slice(i, t.lastIndexOf('}') + 1));
+        cb(!!(d && d.deja));
+      })
+      .catch(function () { cb(false); });
+  }
+
+  function lancer() {
     state.index = 0;
     state.essais = 0;
     state.juste = false;
