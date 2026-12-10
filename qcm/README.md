@@ -42,3 +42,15 @@ plusieurs essais est corrigée et expliquée, mais n'ajoute pas de point.
 
 Le site est publié par GitHub Pages depuis le dépôt `abdelkrimlabtira/physique`
 (branche `main`). Ce dossier est servi à l'adresse `.../physique/qcm/`.
+
+## Ouvrir le QCM depuis une page du site
+
+La classe peut être passée dans l'adresse :
+
+- `/qcm/?classe=TCSF-8` (aussi accepté : `TCSF8`, `tcsf9`, `BAC1SF9`...) : la classe est fixée,
+  la liste déroulante est remplacée par la ligne « Ta classe ».
+- `/qcm/?niveau=tronc-commun` : la liste déroulante ne propose que TCSF-8 et TCSF-9.
+- Sans paramètre : la liste propose les trois classes.
+
+Les cartes « Les tests » des pages de niveau pointent déjà vers ces adresses (variable
+`testsLinks` dans `index.html`).
