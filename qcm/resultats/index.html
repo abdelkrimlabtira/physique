@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Résultats du QCM - M. Labtira</title>
+<style>
+  :root {
+    --fond: #f6f7f9;
+    --carte: #ffffff;
+    --encre: #16181d;
+    --doux: #5b6472;
+    --bord: #dfe3e9;
+    --accent: #1d4ed8;
+    --ok: #15803d;
+    --ko: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--fond);
+    color: var(--encre);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 16px;
+  }
+  header { max-width: 1100px; margin: 0 auto 16px; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .sous { color: var(--doux); font-size: .9rem; margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; }
+  .carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 0 0 6px; }
+  input[type="password"], input[type="text"], select {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--bord);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--encre);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .champ { margin-bottom: 14px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 9px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button.secondaire {
+    background: #fff;
+    color: var(--accent);
+  }
+  .aide { color: var(--doux); font-size: .88rem; margin: 10px 0 0; }
+  .message { margin: 12px 0 0; font-size: .95rem; min-height: 1.4em; }
+  .message.ko { color: var(--ko); font-weight: 600; }
+  .message.ok { color: var(--ok); font-weight: 600; }
+  .filtres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .compte { font-weight: 600; }
+  .tableau { overflow-x: auto; border: 1px solid var(--bord); border-radius: 10px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--bord); vertical-align: top; }
+  th { background: #f0f2f6; font-size: .82rem; text-transform: uppercase; letter-spacing: .02em; color: var(--doux); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vide { padding: 18px; color: var(--doux); }
+  .cache { display: none; }
+  .detail-cell { max-width: 320px; color: var(--doux); font-size: .85rem; }
+  @media (max-width: 560px) {
+    body { padding: 12px; }
+    .carte { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Résultats du QCM de physique</h1>
+  <p class="sous">Page privée. Aucun lien public ne mène ici.</p>
+</header>
+
+<main>
+  <!-- 1. Premier lancement : définir le code -->
+  <section id="vueInit" class="carte cache">
+    <h2 style="font-size:1.05rem;margin:0 0 6px;">Première utilisation : choisissez votre code d'accès</h2>
+    <p class="aide" style="margin-top:0;">Ce code protège la lecture des résultats. Il n'est enregistré nulle part en clair : seule une empreinte est conservée, et il ne peut pas être redéfini ensuite. Choisissez-le maintenant, avant d'ouvrir cette page depuis un autre appareil.</p>
+    <div class="champ">
+      <label for="initCode">Nouveau code (6 caractères minimum)</label>
+      <input id="initCode" type="password" autocomplete="new-password" inputmode="text">
+    </div>
+    <div class="champ">
+      <label for="initCode2">Confirmez le code</label>
+      <input id="initCode2" type="password" autocomplete="new-password" inputmode="text">
+    </div>
+    <button id="btnInit">Enregistrer mon code</button>
+    <p id="msgInit" class="message"></p>
+  </section>
+
+  <!-- 2. Connexion -->
+  <section id="vueCode" class="carte cache">
+    <h2 style="font-size:1.05rem;margin:0 0 6px;">Code d'accès</h2>
+    <div class="champ">
+      <label for="code">Votre code</label>
+      <input id="code" type="password" autocomplete="current-password" inputmode="text">
+    </div>
+    <button id="btnCode">Voir les résultats</button>
+    <p id="msgCode" class="message"></p>
+  </section>
+
+  <!-- 3. Résultats -->
+  <section id="vueListe" class="cache">
+    <div class="carte">
+      <div class="filtres">
+        <div>
+          <label for="fClasse">Classe</label>
+          <select id="fClasse">
+            <option value="">Toutes les classes</option>
+            <option value="TCSF-8">TCSF-8</option>
+            <option value="TCSF-9">TCSF-9</option>
+            <option value="BAC1SF-9">BAC1SF-9</option>
+          </select>
+        </div>
+        <div>
+          <label for="fTest">Test</label>
+          <select id="fTest">
+            <option value="">Tous les tests</option>
+            <option value="1">Test 1</option>
+            <option value="2">Test 2</option>
+            <option value="3">Test 3</option>
+          </select>
+        </div>
+        <div>
+          <label for="fTexte">Nom ou numéro</label>
+          <input id="fTexte" type="text" placeholder="Rechercher">
+        </div>
+        <div>
+          <button id="btnExport" class="secondaire">Exporter en CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="barre">
+      <span id="compte" class="compte">0 résultat</span>
+      <button id="btnRafraichir" class="secondaire">Rafraîchir</button>
+    </div>
+
+    <div class="tableau">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Nom complet</th>
+            <th>Classe</th>
+            <th>Test</th>
+            <th>N° étudiant</th>
+            <th>Score</th>
+            <th>Détail</th>
+          </tr>
+        </thead>
+        <tbody id="corps"></tbody>
+      </table>
+      <div id="vide" class="vide cache">Aucun résultat pour ces filtres.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // Adresse de l'application web Google Apps Script (remplie au déploiement).
+  var ACTION = 'https://script.google.com/macros/s/AKfycbxczalei6bLD8wb7X4S_ODhcqgG88Y0nWlAT83N9vYvpwIHHF3oONoLdDuQh3xBN9PJ/exec';
+
+  var el = function (id) { return document.getElementById(id); };
+  var rows = [];
+  var code = '';
+
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      var nom = 'qcmcb' + Math.random().toString(36).slice(2);
+      var script = document.createElement('script');
+      var fini = false;
+      var minuteur = setTimeout(function () {
+        if (fini) return;
+        fini = true;
+        nettoyer();
+        reject(new Error('delai'));
+      }, 20000);
+
+      function nettoyer() {
+        clearTimeout(minuteur);
+        delete window[nom];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[nom] = function (data) {
+        if (fini) return;
+        fini = true;
+        nettoyer();
+        resolve(data);
+      };
+
+      var q = [];
+      Object.keys(params).forEach(function (k) {
+        q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+      });
+      q.push('callback=' + encodeURIComponent(nom));
+      script.src = ACTION + '?' + q.join('&');
+      script.onerror = function () {
+        if (fini) return;
+        fini = true;
+        nettoyer();
+        reject(new Error('reseau'));
+      };
+      document.body.appendChild(script);
+    });
+  }
+
+  function poster(params) {
+    var corps = new URLSearchParams();
+    Object.keys(params).forEach(function (k) { corps.append(k, params[k]); });
+    return fetch(ACTION, { method: 'POST', mode: 'no-cors', body: corps });
+  }
+
+  function esc(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function dateLisible(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function montrer(vue) {
+    ['vueInit', 'vueCode', 'vueListe'].forEach(function (id) {
+      el(id).classList.toggle('cache', id !== vue);
+    });
+  }
+
+  // --- Premier lancement -------------------------------------------------
+  function verifierEtat() {
+    return jsonp({ action: 'etat' }).then(function (d) {
+      if (d && d.ok && d.codeDefini) {
+        montrer('vueCode');
+        el('code').focus();
+      } else {
+        montrer('vueInit');
+        el('initCode').focus();
+      }
+    }).catch(function () {
+      montrer('vueCode');
+      el('msgCode').textContent = 'Connexion au serveur impossible. Vérifiez votre réseau puis rechargez la page.';
+      el('msgCode').className = 'message ko';
+    });
+  }
+
+  el('btnInit').addEventListener('click', function () {
+    var a = el('initCode').value;
+    var b = el('initCode2').value;
+    var msg = el('msgInit');
+    msg.className = 'message';
+
+    if (a.length < 6) {
+      msg.textContent = 'Le code doit faire au moins 6 caractères.';
+      msg.className = 'message ko';
+      return;
+    }
+    if (a !== b) {
+      msg.textContent = 'Les deux codes ne sont pas identiques.';
+      msg.className = 'message ko';
+      return;
+    }
+
+    el('btnInit').disabled = true;
+    msg.textContent = 'Enregistrement...';
+
+    poster({ action: 'definir', code: a }).then(function () {
+      return jsonp({ action: 'etat' });
+    }).then(function (d) {
+      el('btnInit').disabled = false;
+      if (d && d.codeDefini) {
+        code = a;
+        el('initCode').value = '';
+        el('initCode2').value = '';
+        msg.textContent = 'Code enregistré. Ouverture des résultats...';
+        msg.className = 'message ok';
+        charger();
+      } else {
+        msg.textContent = 'Le code n\'a pas pu être enregistré. Rechargez la page et réessayez.';
+        msg.className = 'message ko';
+      }
+    }).catch(function () {
+      el('btnInit').disabled = false;
+      msg.textContent = 'Enregistrement impossible. Vérifiez votre réseau puis réessayez.';
+      msg.className = 'message ko';
+    });
+  });
+
+  // --- Connexion ---------------------------------------------------------
+  el('btnCode').addEventListener('click', function () {
+    code = el('code').value;
+    if (!code) {
+      el('msgCode').textContent = 'Saisissez votre code.';
+      el('msgCode').className = 'message ko';
+      return;
+    }
+    charger();
+  });
+
+  el('code').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') el('btnCode').click();
+  });
+
+  function charger() {
+    el('msgCode').className = 'message';
+    el('msgCode').textContent = 'Chargement...';
+    el('btnCode').disabled = true;
+
+    jsonp({ action: 'liste', code: code }).then(function (d) {
+      el('btnCode').disabled = false;
+      if (!d || !d.ok) {
+        if (d && d.erreur === 'code_invalide') {
+          el('msgCode').textContent = 'Code incorrect.';
+          el('msgCode').className = 'message ko';
+          el('code').value = '';
+          el('code').focus();
+        } else {
+          el('msgCode').textContent = 'Réponse inattendue du serveur.';
+          el('msgCode').className = 'message ko';
+        }
+        return;
+      }
+      rows = d.lignes || [];
+      el('msgCode').textContent = '';
+      montrer('vueListe');
+      afficher();
+    }).catch(function () {
+      el('btnCode').disabled = false;
+      el('msgCode').textContent = 'Serveur injoignable. Vérifiez votre réseau puis réessayez.';
+      el('msgCode').className = 'message ko';
+    });
+  }
+
+  // --- Tableau -----------------------------------------------------------
+  function filtrer() {
+    var c = el('fClasse').value;
+    var t = el('fTest').value;
+    var q = el('fTexte').value.trim().toLowerCase();
+    return rows.filter(function (r) {
+      if (c && r.classe !== c) return false;
+      if (t && String(r.test) !== t) return false;
+      if (q && (r.nom + ' ' + r.numero).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function afficher() {
+    var liste = filtrer().slice().reverse();
+    var corps = el('corps');
+    corps.innerHTML = liste.map(function (r) {
+      return '<tr>' +
+        '<td class="num">' + esc(dateLisible(r.date)) + '</td>' +
+        '<td>' + esc(r.nom) + '</td>' +
+        '<td class="num">' + esc(r.classe) + '</td>' +
+        '<td class="num">' + esc(r.test) + '</td>' +
+        '<td class="num">' + esc(r.numero) + '</td>' +
+        '<td class="num">' + esc(r.score) + '</td>' +
+        '<td class="detail-cell">' + esc(r.detail) + '</td>' +
+      '</tr>';
+    }).join('');
+    el('vide').classList.toggle('cache', liste.length > 0);
+    el('compte').textContent = liste.length + (liste.length > 1 ? ' résultats' : ' résultat') +
+      ' sur ' + rows.length;
+  }
+
+  ['fClasse', 'fTest'].forEach(function (id) {
+    el(id).addEventListener('change', afficher);
+  });
+  el('fTexte').addEventListener('input', afficher);
+
+  el('btnRafraichir').addEventListener('click', function () {
+    el('btnRafraichir').disabled = true;
+    jsonp({ action: 'liste', code: code }).then(function (d) {
+      el('btnRafraichir').disabled = false;
+      if (d && d.ok) {
+        rows = d.lignes || [];
+        afficher();
+      }
+    }).catch(function () {
+      el('btnRafraichir').disabled = false;
+    });
+  });
+
+  // --- Export CSV (séparateur ; pour Excel) -------------------------------
+  el('btnExport').addEventListener('click', function () {
+    var liste = filtrer().slice().reverse();
+    var entete = ['Date', 'Nom complet', 'Classe', 'Test', 'Numero etudiant', 'Score', 'Detail par question'];
+    function cellule(v) {
+      var s = String(v == null ? '' : v).replace(/"/g, '""');
+      return '"' + s + '"';
+    }
+    var lignes = [entete.map(cellule).join(';')];
+    liste.forEach(function (r) {
+      lignes.push([
+        dateLisible(r.date), r.nom, r.classe, r.test, r.numero, r.score, r.detail
+      ].map(cellule).join(';'));
+    });
+    var blob = new Blob(['\ufeff' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'qcm-resultats-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1000);
+  });
+
+  verifierEtat();
+})();
+</script>
+</body>
+</html>
