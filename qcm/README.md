@@ -43,8 +43,9 @@ plusieurs essais est corrigée et expliquée, mais n'ajoute pas de point.
 
 ## Mise en ligne
 
-Le site est publié par GitHub Pages depuis le dépôt `abdelkrimlabtira/physique`
-(branche `main`). Ce dossier est servi à l'adresse `.../physique/qcm/`.
+Le site est publié par GitHub Pages depuis le dépôt `pr-labtira/pr-labtira.github.io`
+(branche `main`). Le site est servi à l'adresse `https://pr-labtira.github.io/` ; ce dossier
+est servi à `https://pr-labtira.github.io/qcm/`.
 
 ## Ouvrir le QCM depuis une page du site
 
