@@ -188,6 +188,11 @@
   var ACTION = 'https://script.google.com/macros/s/AKfycbxczalei6bLD8wb7X4S_ODhcqgG88Y0nWlAT83N9vYvpwIHHF3oONoLdDuQh3xBN9PJ/exec';
 
   var el = function (id) { return document.getElementById(id); };
+  // Clé de secours optionnelle : /qcm/resultats/?k=... (elle ne remplace pas le code).
+  var CLE_SECOURS = '';
+  try {
+    CLE_SECOURS = new URLSearchParams(location.search).get('k') || '';
+  } catch (e) { CLE_SECOURS = ''; }
   var rows = [];
   var code = '';
 
@@ -383,7 +388,7 @@
     el('msgCode').textContent = 'Chargement...';
     el('btnCode').disabled = true;
 
-    appel({ action: 'liste', code: code }).then(function (d) {
+    appel({ action: 'liste', code: code || '', k: CLE_SECOURS }).then(function (d) {
       el('btnCode').disabled = false;
       if (!d || !d.ok) {
         if (d && d.erreur === 'code_invalide') {
@@ -447,7 +452,7 @@
 
   el('btnRafraichir').addEventListener('click', function () {
     el('btnRafraichir').disabled = true;
-    appel({ action: 'liste', code: code }).then(function (d) {
+    appel({ action: 'liste', code: code || '', k: CLE_SECOURS }).then(function (d) {
       el('btnRafraichir').disabled = false;
       if (d && d.ok) {
         rows = d.lignes || [];
