@@ -414,3 +414,16 @@ select:focus, input[type="text"]:focus {
   padding: 6px 2px;
   min-height: 34px;
 }
+
+/* état de l'envoi du résultat */
+.envoi {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 4px;
+}
+
+.envoi.ok { color: var(--teal); }
+
+.envoi.ko { color: var(--red); }
+
+.envoi[hidden] { display: none; }
